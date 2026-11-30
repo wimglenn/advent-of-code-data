@@ -4,6 +4,7 @@ import json
 import logging
 import os
 import sys
+from functools import cache
 
 from .exceptions import DeadTokenError
 from .models import AOCD_CONFIG_DIR
@@ -125,7 +126,7 @@ def scrape_session_tokens() -> None:
         log.debug("%d tokens to check", len(tokens))
         for name, token in tokens.items():
             try:
-                owner = get_owner(token)
+                owner = _check_token_liveness(token)
             except DeadTokenError:
                 print(colored(f"{token} ({name}) is dead", color="red"))
             else:
@@ -149,3 +150,13 @@ def scrape_session_tokens() -> None:
                 _ensure_intermediate_dirs(aocd_token_path)
                 aocd_token_path.write_text(token, encoding="utf-8")
                 log.info("wrote %s session to %s", auth_source, aocd_token_path)
+
+
+@cache
+def _check_token_liveness(token):
+    # avoid duplicating the check in case that ~/.config/aocd/token
+    # and tokens.json have an overlap
+    try:
+        return get_owner(token)
+    except DeadTokenError:
+        return None

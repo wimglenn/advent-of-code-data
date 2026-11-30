@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "advent-of-code-data"
-version = "2.2.0"
+version = "2.2.1"
 description = "Get your puzzle data with a single import"
 readme = "README.md"
 license = "MIT"
